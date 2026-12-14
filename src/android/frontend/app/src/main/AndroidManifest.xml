@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- JoiPlay plugin: games live in shared storage, so the plugin needs file access -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:requestLegacyExternalStorage="true"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ButterscotchAndroid">
+
+        <!-- How JoiPlay finds this plugin: package starts with "cyou.joiplay." and these two meta-data entries -->
+        <meta-data
+            android:name="cyou.joiplay.runtime.types"
+            android:value="gamemaker" />
+        <meta-data
+            android:name="cyou.joiplay.runtime.version"
+            android:value="1.00.00" />
+
+        <!-- Entry point used by JoiPlay: action cyou.joiplay.runtime.<type>.run. No LAUNCHER entry, so the plugin is hidden from the app list. -->
+        <activity
+            android:name=".JoiPlayActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="cyou.joiplay.runtime.gamemaker.run" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- The original Butterscotch library screen is kept but no longer has a launcher icon -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.ButterscotchAndroid.Splash" />
+
+        <!-- configChanges: "I will handle the activity myself DO NOT TEAR IT DOWN PLEASE" -->
+        <!-- The keyboard/navigation is used to NOT tear down when a keyboard is connected/disconnected -->
+        <activity
+            android:name=".GameActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.ButterscotchAndroid" />
+    </application>
+
+</manifest>

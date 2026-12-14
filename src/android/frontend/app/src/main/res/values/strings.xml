@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">GameMaker Plugin for JoiPlay</string>
+    <string name="import_game_title">Add Game</string>
+</resources>
