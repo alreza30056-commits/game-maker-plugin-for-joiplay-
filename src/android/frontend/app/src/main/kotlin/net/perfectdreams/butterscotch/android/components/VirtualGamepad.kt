@@ -263,9 +263,7 @@ fun MenuOverlay(
     // Setting enabled=true unconditionally means we always intercept back - the alternative ("when
     // menu closed, let back fall through to default activity finish") would silently exit the game
     // without teardown. Always-route-through-menu keeps the exit path clean.
-    BackHandler(enabled = true) {
-        onMenuToggle.invoke(!menuOpen)
-    }
+    // JoiPlay plugin: the Back button is handled by GameActivity (it opens the small star-button menu).
 
     Box(modifier.fillMaxSize()) {
         // MenuSidebar is a BoxScope extension so it can align the panel to the right edge.

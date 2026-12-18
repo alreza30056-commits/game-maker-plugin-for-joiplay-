@@ -97,7 +97,8 @@ class JoiPlayActivity : Activity() {
             val joiPlayId = json.optString("id", "").ifBlank { folder.absolutePath }
 
             val library = Libraries.loadGameLibrary(applicationContext)
-            val entryId = JoiPlayBridge.prepare(library, joiPlayId, title, folder)
+            val execFile = json.optString("execFile", "").ifBlank { null }
+            val entryId = JoiPlayBridge.prepare(library, joiPlayId, title, folder, execFile)
 
             startActivity(
                 Intent(this, GameActivity::class.java)

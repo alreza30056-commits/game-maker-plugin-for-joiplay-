@@ -18,3 +18,13 @@ This copy of Butterscotch's Android app was adapted to work as a JoiPlay plugin.
 Open `src/android/frontend` in Android Studio (needs Android SDK 36, NDK and CMake 3.22.1 installed
 from the SDK Manager), or run `./gradlew :app:assembleRelease` in that folder.
 Result: `app/build/outputs/apk/release/app-release.apk`.
+
+## Update 1.01.00
+- App icon: GameMaker logo.
+- Single `.exe` games: when the game folder has no `.win` file, `data.win` is cut out of the selected `.exe`
+  (it looks for the `FORM`...`GEN8` data header inside the exe) and cached in the library bundle.
+- JoiPlay-style on-screen controls (`components/JoiOverlay.kt`): round buttons at the top (show/hide controls,
+  star menu, edit), joystick on the left and Z/X/C in one row by default, grey buttons, no hamburger menu and no
+  fast-forward button, controls stay inside the safe area (system bars / cutout) and the system bars are kept hidden.
+- Editor bar with add button/joystick, undo, save and close; long-press an element to change its size, opacity and key.
+- Description page: single exe note, links to this repository and to the original Butterscotch repository.

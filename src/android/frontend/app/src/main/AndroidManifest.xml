@@ -24,7 +24,7 @@
             android:value="gamemaker" />
         <meta-data
             android:name="cyou.joiplay.runtime.version"
-            android:value="1.00.00" />
+            android:value="1.01.00" />
 
         <!-- Entry point used by JoiPlay: action cyou.joiplay.runtime.<type>.run. No LAUNCHER entry, so the plugin is hidden from the app list. -->
         <activity

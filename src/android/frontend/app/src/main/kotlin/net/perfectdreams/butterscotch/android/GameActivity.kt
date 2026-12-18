@@ -18,6 +18,12 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.activity.compose.BackHandler
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,7 +47,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import net.perfectdreams.butterscotch.android.components.FreeCameraOverlay
 import net.perfectdreams.butterscotch.android.components.GameControls
 import net.perfectdreams.butterscotch.android.components.GamepadEditorState
-import net.perfectdreams.butterscotch.android.components.GamepadEditorToolbar
+import net.perfectdreams.butterscotch.android.components.JoiEditorBar
+import net.perfectdreams.butterscotch.android.components.JoiMenu
+import net.perfectdreams.butterscotch.android.components.JoiTopBar
+import net.perfectdreams.butterscotch.android.components.withoutLegacyElements
 import net.perfectdreams.butterscotch.android.components.MenuOverlay
 import net.perfectdreams.butterscotch.android.input.Haptics
 import net.perfectdreams.butterscotch.android.layouts.GamepadElement
@@ -168,8 +177,24 @@ class GameActivity : ComponentActivity() {
                 // Same pattern for the post-processing shader: drives the live runner field and persists
                 var postProcessing by remember { mutableStateOf(entry.postProcessing) }
                 var editorState by remember { mutableStateOf<GamepadEditorState?>(null) }
+                // JoiPlay-style top buttons: the small menu (star button) and the show/hide controls switch
+                var joiMenuOpen by remember { mutableStateOf(false) }
+                var controlsEnabled by remember { mutableStateOf(true) }
 
-                val isPaused = editorState != null || menuOpen
+                // The Back button opens/closes the small menu (or closes whatever is open)
+                BackHandler(enabled = true) {
+                    val currentEditor = editorState
+                    when {
+                        currentEditor != null -> {
+                            currentEditor.reset()
+                            editorState = null
+                        }
+                        menuOpen -> menuOpen = false
+                        else -> joiMenuOpen = !joiMenuOpen
+                    }
+                }
+
+                val isPaused = editorState != null || menuOpen || joiMenuOpen
 
                 LaunchedEffect(isPaused) {
                     if (!isPaused) {
@@ -299,7 +324,7 @@ class GameActivity : ComponentActivity() {
 
                         var layout by remember(isPortrait, assignedId) {
                             val newLayout = layoutLibrary.findById(assignedId) ?: layoutLibrary.findById(fallbackId)!!
-                            mutableStateOf(newLayout)
+                            mutableStateOf(newLayout.withoutLegacyElements())
                         }
 
                         // Update editor state if the layout was changed
@@ -366,7 +391,7 @@ class GameActivity : ComponentActivity() {
                             LayoutMode.Overlay -> {
                                 Box(Modifier.fillMaxSize()) {
                                     gameSurface(Modifier.fillMaxSize())
-                                    if (!freeCam.active && isVirtualKeysVisible) {
+                                    if (!freeCam.active && isVirtualKeysVisible && controlsEnabled) {
                                         GameControls(
                                             layout = layout,
                                             editModeState = editorState,
@@ -381,7 +406,9 @@ class GameActivity : ComponentActivity() {
                                             onMouseButtonPress = onMouseButtonPress,
                                             onMouseButtonRelease = onMouseButtonRelease,
                                             keys = keys,
-                                            modifier = Modifier.fillMaxSize()
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .windowInsetsPadding(WindowInsets.safeDrawing)
                                         )
                                     }
                                 }
@@ -398,7 +425,7 @@ class GameActivity : ComponentActivity() {
                                         gameSurface(Modifier.fillMaxSize())
                                     }
 
-                                    if (!freeCam.active && isVirtualKeysVisible) {
+                                    if (!freeCam.active && isVirtualKeysVisible && controlsEnabled) {
                                         GameControls(
                                             layout = layout,
                                             editModeState = editorState,
@@ -416,10 +443,55 @@ class GameActivity : ComponentActivity() {
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .weight(1f)
+                                                .windowInsetsPadding(WindowInsets.safeDrawing)
                                         )
                                     }
                                 }
                             }
+                        }
+
+                        if (editorState == null && !freeCam.active) {
+                            JoiTopBar(
+                                controlsVisible = controlsEnabled,
+                                onToggleControls = {
+                                    performHaptic()
+                                    keys.releaseAll()
+                                    controlsEnabled = !controlsEnabled
+                                },
+                                onMenu = {
+                                    performHaptic()
+                                    joiMenuOpen = true
+                                },
+                                onEdit = {
+                                    performHaptic()
+                                    editorState = GamepadEditorState(liveEntry.title, keys, layout.withoutLegacyElements())
+                                },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                            )
+                        }
+
+                        if (joiMenuOpen) {
+                            JoiMenu(
+                                onDismiss = { joiMenuOpen = false },
+                                onRotate = {
+                                    joiMenuOpen = false
+                                    this@GameActivity.requestedOrientation =
+                                        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+                                            ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                                        else
+                                            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                },
+                                onMore = {
+                                    joiMenuOpen = false
+                                    menuOpen = true
+                                },
+                                onExit = {
+                                    joiMenuOpen = false
+                                    this@GameActivity.requestedExit = true
+                                }
+                            )
                         }
 
                         MenuOverlay(
@@ -431,7 +503,7 @@ class GameActivity : ComponentActivity() {
                                 this@GameActivity.requestedExit = true
                             },
                             onEditLayout = {
-                                editorState = GamepadEditorState(liveEntry.title, keys, layout)
+                                editorState = GamepadEditorState(liveEntry.title, keys, layout.withoutLegacyElements())
                             },
                             onEnableFreeCam = {
                                 butterscotchRunner.freeCamera.update { it.copy(active = true) }
@@ -495,17 +567,27 @@ class GameActivity : ComponentActivity() {
                                 layout = forked
                             }
 
-                            GamepadEditorToolbar(
-                                currentEditorState,
-                                onExitEditMode = { editorState = null },
+                            JoiEditorBar(
+                                state = currentEditorState,
                                 canSave = canSave,
                                 onSave = onSave,
-                                onSaveAs = onSaveAs,
+                                onSaveAsDefault = { onSaveAs(liveEntry.title + " (JoiPlay)") },
+                                onExitEditMode = { editorState = null },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .windowInsetsPadding(WindowInsets.safeDrawing)
                             )
                         }
                     }
                 }
             }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            WindowInsetsControllerCompat(window, window.decorView).hide(WindowInsetsCompat.Type.systemBars())
         }
     }
 

@@ -40,8 +40,8 @@ android {
         applicationId = "cyou.joiplay.gamemakerxd"
         minSdk = 24
         targetSdk = 36
-        versionCode = (findProperty("butterscotch.versionCode") as String?)?.toInt() ?: 100
-        versionName = (findProperty("butterscotch.versionName") as String?) ?: "1.00.00"
+        versionCode = (findProperty("butterscotch.versionCode") as String?)?.toInt() ?: 101
+        versionName = (findProperty("butterscotch.versionName") as String?) ?: "1.01.00"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -47,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.perfectdreams.butterscotch.android.Libraries
 import net.perfectdreams.butterscotch.android.VirtualKeyState
@@ -266,7 +268,8 @@ fun ActionButton(
                 if (spriteBitmap == null) {
                     Modifier
                         .clip(CircleShape)
-                        .background(if (pressed) ButterscotchPrimary.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.22f))
+                        .background(if (pressed) Color(0xE0909090) else Color(0xC86E6E6E))
+                        .border(2.5.dp, Color(0xFF444444), CircleShape)
                 } else Modifier
             )
             .pointerInput(binding) {
@@ -337,7 +340,7 @@ fun JoystickBase(
     // The gesture writes the live finger target here, but the rendering is handled by thumb below
     val thumbOffset = remember { mutableStateOf(Offset.Zero) }
     val holding = remember { mutableStateOf(false) }
-    val color = if (holding.value) ButterscotchPrimary else Color.White
+    val color = if (holding.value) Color(0xFFBDBDBD) else Color(0xFF9A9A9A)
     val baseBitmap = rememberSpriteBitmap(sprite)
     val thumbBitmap = rememberSpriteBitmap(spriteThumb)
 
@@ -361,7 +364,7 @@ fun JoystickBase(
                 if (baseBitmap == null) {
                     Modifier
                         .clip(CircleShape)
-                        .background(color.copy(alpha = 0.18f))
+                        .background(Color(0xFF6E6E6E).copy(alpha = 0.40f))
                 } else Modifier
             )
             .modifierWithOffset(holding, thumbOffset),
@@ -381,16 +384,16 @@ fun JoystickBase(
             if (baseBitmap == null) {
                 // Outer ring
                 drawCircle(
-                    color = color.copy(alpha = 0.35f),
+                    color = Color(0xFF444444).copy(alpha = 0.9f),
                     radius = radius * 0.95f,
                     center = center,
-                    style = Stroke(width = 4f)
+                    style = Stroke(width = 6f)
                 )
             }
             if (thumbBitmap == null) {
                 // Thumb
                 drawCircle(
-                    color = color.copy(alpha = 0.6f),
+                    color = color.copy(alpha = 0.95f),
                     radius = radius * 0.40f,
                     center = center + thumb.value
                 )
