@@ -5,14 +5,28 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: src/android/frontend
     steps:
       - uses: actions/checkout@v7
+
+      # If a file named joiplay-update.zip was uploaded to the root of the repository, unpack it over the
+      # project, remove it, and commit the result so the repository always holds the real source files.
+      - name: Apply update zip (if present)
+        run: |
+          if [ -f joiplay-update.zip ]; then
+            unzip -o joiplay-update.zip
+            rm joiplay-update.zip
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add -A
+            git commit -m "Apply JoiPlay plugin update" || true
+            git push || echo "Could not push the update (the build continues anyway)"
+          fi
 
       - uses: actions/setup-java@v5
         with:
@@ -22,6 +36,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK
+        working-directory: src/android/frontend
         run: bash gradlew :app:assembleRelease
 
       - uses: actions/upload-artifact@v7
