@@ -28,3 +28,9 @@ Result: `app/build/outputs/apk/release/app-release.apk`.
   fast-forward button, controls stay inside the safe area (system bars / cutout) and the system bars are kept hidden.
 - Editor bar with add button/joystick, undo, save and close; long-press an element to change its size, opacity and key.
 - Description page: single exe note, links to this repository and to the original Butterscotch repository.
+- The game UI is forced to a left-to-right layout, so the buttons, the top round buttons and the drag direction
+  in the editor are not mirrored on right-to-left (Persian) phones.
+- Default buttons follow JoiPlay's RPG Maker overlay: ENTER / ESCAPE (wide rectangles), arrow shaped D-pad keys,
+  round Z, X, C, SHIFT LEFT and SPACE buttons.
+- Top round buttons: keyboard (on-screen QWERTY keyboard), mouse/touch switch (mouse mode = a finger moves a cursor,
+  a short tap clicks), edit, star menu (rotate / exit to launcher) and show/hide controls.

@@ -129,11 +129,15 @@ fun GameControls(
 fun BoxWithConstraintsScope.placementOf(element: GamepadElement): Modifier {
     val ref = if (maxWidth < maxHeight) maxWidth else maxHeight
     val sizeDp = ref * element.scale.toFloat()
+    // JoiPlay-style shapes: ENTER/ESCAPE are wide rectangles and the arrow keys are slimmer arrow pieces
+    val shape = if (element is GamepadElement.Key) joiShapeOf(element.binding) else JoiShape.CIRCLE
+    val widthDp = sizeDp * shape.widthFactor
+    val heightDp = sizeDp * shape.heightFactor
     val centerX = maxWidth * element.positionX.toFloat()
     val centerY = maxHeight * element.positionY.toFloat()
     return Modifier
-        .offset(x = centerX - sizeDp / 2f, y = centerY - sizeDp / 2f)
-        .size(sizeDp)
+        .offset(x = centerX - widthDp / 2f, y = centerY - heightDp / 2f)
+        .size(width = widthDp, height = heightDp)
 }
 
 // Fallback label for a Key whose label is null. Keyboard keys use GmlKey's short label (letters and

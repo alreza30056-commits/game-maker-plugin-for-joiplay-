@@ -4,35 +4,43 @@
   "orientation": "PORTRAIT",
   "elements": [
     {
-      "type": "Joystick",
-      "id": "0d4c8b5a-795a-414a-8713-ce3ef1c9aef3",
+      "type": "Key",
+      "id": "14703c45-0296-5e4b-b6c8-fd8b81698d32",
       "positionX": 0.25,
-      "positionY": 0.6,
-      "scale": 0.5050617456436157,
+      "positionY": 0.12,
+      "scale": 0.089,
       "opacity": 1.0,
-      "up": {
-        "type": "Keyboard",
-        "vk": 38
+      "label": "ENTER",
+      "trigger": {
+        "type": "Press"
       },
-      "down": {
+      "binding": {
         "type": "Keyboard",
-        "vk": 40
-      },
-      "left": {
-        "type": "Keyboard",
-        "vk": 37
-      },
-      "right": {
-        "type": "Keyboard",
-        "vk": 39
+        "vk": 13
       }
     },
     {
       "type": "Key",
-      "id": "b5c9a912-0e36-4f20-a608-aeccc446aa21",
-      "positionX": 0.55,
-      "positionY": 0.6,
-      "scale": 0.2,
+      "id": "b4fdb937-5a3b-5c87-a64e-e201281c83de",
+      "positionX": 0.75,
+      "positionY": 0.12,
+      "scale": 0.089,
+      "opacity": 1.0,
+      "label": "ESCAPE",
+      "trigger": {
+        "type": "Press"
+      },
+      "binding": {
+        "type": "Keyboard",
+        "vk": 27
+      }
+    },
+    {
+      "type": "Key",
+      "id": "43ee72df-1f10-5b46-a6ca-66593875cd6c",
+      "positionX": 0.22,
+      "positionY": 0.36,
+      "scale": 0.114,
       "opacity": 1.0,
       "label": null,
       "trigger": {
@@ -40,17 +48,81 @@
       },
       "binding": {
         "type": "Keyboard",
-        "vk": 67
+        "vk": 38
       }
     },
     {
       "type": "Key",
-      "id": "2c93d2ba-4335-43e8-a859-519f8aec277a",
-      "positionX": 0.7,
-      "positionY": 0.6,
-      "scale": 0.2,
+      "id": "0340dd12-99e6-5bf1-884c-2526d3dbc9c1",
+      "positionX": 0.22,
+      "positionY": 0.84,
+      "scale": 0.114,
       "opacity": 1.0,
       "label": null,
+      "trigger": {
+        "type": "Press"
+      },
+      "binding": {
+        "type": "Keyboard",
+        "vk": 40
+      }
+    },
+    {
+      "type": "Key",
+      "id": "fc90a3fb-2052-59b6-b453-7c63a3d46ad7",
+      "positionX": 0.09,
+      "positionY": 0.6,
+      "scale": 0.114,
+      "opacity": 1.0,
+      "label": null,
+      "trigger": {
+        "type": "Press"
+      },
+      "binding": {
+        "type": "Keyboard",
+        "vk": 37
+      }
+    },
+    {
+      "type": "Key",
+      "id": "efbb1089-e455-5376-96d5-8c94d98fa2f9",
+      "positionX": 0.35,
+      "positionY": 0.6,
+      "scale": 0.114,
+      "opacity": 1.0,
+      "label": null,
+      "trigger": {
+        "type": "Press"
+      },
+      "binding": {
+        "type": "Keyboard",
+        "vk": 39
+      }
+    },
+    {
+      "type": "Key",
+      "id": "4b6aac43-11e1-554f-9dd0-0577e858f38b",
+      "positionX": 0.62,
+      "positionY": 0.5,
+      "scale": 0.114,
+      "opacity": 1.0,
+      "label": "Z",
+      "trigger": {
+        "type": "Press"
+      },
+      "binding": {
+        "type": "Keyboard",
+        "vk": 90
+      }
+    },
+    {
+      "type": "Key",
+      "id": "05e61ea1-ec91-5b1b-b3c3-832de62ebd11",
+      "positionX": 0.82,
+      "positionY": 0.5,
+      "scale": 0.114,
+      "opacity": 1.0,
+      "label": "X",
       "trigger": {
         "type": "Press"
       },
@@ -61,18 +133,50 @@
     },
     {
       "type": "Key",
-      "id": "309bc146-94d2-48b7-b849-6baccf6bb711",
-      "positionX": 0.85,
-      "positionY": 0.6,
-      "scale": 0.2,
+      "id": "aa5f315e-3a81-56a7-9ab8-bcc35e9e63c3",
+      "positionX": 0.52,
+      "positionY": 0.7,
+      "scale": 0.114,
       "opacity": 1.0,
-      "label": null,
+      "label": "C",
       "trigger": {
         "type": "Press"
       },
       "binding": {
         "type": "Keyboard",
-        "vk": 90
+        "vk": 67
+      }
+    },
+    {
+      "type": "Key",
+      "id": "d049aed7-71ef-5da4-9efe-1baf34e1599e",
+      "positionX": 0.72,
+      "positionY": 0.7,
+      "scale": 0.114,
+      "opacity": 1.0,
+      "label": "SHIFT LEFT",
+      "trigger": {
+        "type": "Press"
+      },
+      "binding": {
+        "type": "Keyboard",
+        "vk": 16
+      }
+    },
+    {
+      "type": "Key",
+      "id": "a3c835a0-948a-53b6-956a-379f4882e8b9",
+      "positionX": 0.92,
+      "positionY": 0.7,
+      "scale": 0.114,
+      "opacity": 1.0,
+      "label": "SPACE",
+      "trigger": {
+        "type": "Press"
+      },
+      "binding": {
+        "type": "Keyboard",
+        "vk": 32
       }
     }
   ]

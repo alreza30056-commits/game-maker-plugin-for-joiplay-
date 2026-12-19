@@ -262,14 +262,20 @@ fun ActionButton(
     var pressed by remember { mutableStateOf(false) }
     val spriteBitmap = rememberSpriteBitmap(sprite)
     val spritePressedBitmap = rememberSpriteBitmap(spritePressed)
+    val joiShape = joiShapeOf(binding)
+    val joiClip = joiClipShapeOf(joiShape)
     Box(
         modifier = modifier
             .then(
                 if (spriteBitmap == null) {
                     Modifier
-                        .clip(CircleShape)
+                        .clip(joiClip)
                         .background(if (pressed) Color(0xE0909090) else Color(0xC86E6E6E))
-                        .border(2.5.dp, Color(0xFF444444), CircleShape)
+                        .then(
+                            if (joiShape == JoiShape.CIRCLE || joiShape == JoiShape.RECT)
+                                Modifier.border(2.5.dp, Color(0xFF444444), joiClip)
+                            else Modifier
+                        )
                 } else Modifier
             )
             .pointerInput(binding) {
@@ -308,12 +314,25 @@ fun ActionButton(
                 colorFilter = if (pressed && spritePressedBitmap == null) ColorFilter.tint(ButterscotchPrimary.copy(alpha = 0.45f), BlendMode.SrcAtop) else null,
                 modifier = Modifier.fillMaxSize()
             )
+        } else if (joiShape != JoiShape.CIRCLE && joiShape != JoiShape.RECT) {
+            // Arrow shaped D-pad key: a small white triangle instead of text
+            Canvas(Modifier.fillMaxSize()) {
+                drawJoiArrowGlyph(joiShape)
+            }
         } else {
             Text(
                 text = label,
                 color = Color.White,
-                // Text labels like "Shift"/"Enter" overflow a small round button at the glyph size, so step down for anything longer than 2 chars
-                style = TextStyle(fontSize = if (label.length > 2) 13.sp else 22.sp, fontWeight = FontWeight.Bold),
+                // Long labels like "SHIFT LEFT" must still fit inside a small round button
+                style = TextStyle(
+                    fontSize = if (joiShape == JoiShape.RECT) 12.sp else when {
+                        label.length <= 1 -> 18.sp
+                        label.length <= 3 -> 13.sp
+                        label.length <= 5 -> 11.sp
+                        else -> 8.sp
+                    },
+                    fontWeight = FontWeight.Bold
+                ),
                 maxLines = 1
             )
         }

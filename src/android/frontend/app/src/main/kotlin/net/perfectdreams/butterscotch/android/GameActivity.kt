@@ -18,6 +18,12 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import net.perfectdreams.butterscotch.android.components.JoiKeyboard
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -152,6 +158,7 @@ class GameActivity : ComponentActivity() {
 
         setContent {
             ButterscotchAndroidTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 // Reads both settings fields at call time, so toggling them takes effect live
                 val performHaptic = {
                     val s = settingsStore.settings
@@ -172,6 +179,10 @@ class GameActivity : ComponentActivity() {
                 var activeMouseButtonId by remember { mutableStateOf<UUID?>(null) }
                 // The mouse button a viewport press currently emits. Defaults to left; an active Mouse Button element overrides it.
                 val mouseButtonOverride = remember { mutableStateOf(GmlMouseButton.LEFT_BUTTON) }
+                // JoiPlay-style mouse/touch switch: in mouse mode a finger moves a cursor and a short tap clicks it
+                var mouseMode by remember { mutableStateOf(false) }
+                val virtualCursor = remember { mutableStateOf(Offset(0.5f, 0.5f)) }
+                var keyboardOpen by remember { mutableStateOf(false) }
                 // Hoisted so the in-game Settings switch reflects (and persists) the live runner flag.
                 var widescreenHackEnabled by remember { mutableStateOf(entry.enableWidescreenHack) }
                 // Same pattern for the post-processing shader: drives the live runner field and persists
@@ -227,17 +238,48 @@ class GameActivity : ComponentActivity() {
                 // re-attach the SurfaceHolder.Callback every time and the transition is cheaper.
                 val gameSurface = remember {
                     movableContentOf<Modifier> { modifier ->
+                      Box(modifier) {
                         AndroidView(
-                            modifier = modifier.onSizeChanged {
+                            modifier = Modifier.fillMaxSize().onSizeChanged {
                                 butterscotchRunner.setGameSurfaceSize(it)
                             }.pointerInput(Unit) {
                                 val buttonForPointer = mutableMapOf<PointerId, GmlMouseButton>()
+                                var cursorPointer: PointerId? = null
+                                var cursorMoved = 0f
+                                var cursorDownTime = 0L
                                 awaitPointerEventScope {
                                     while (true) {
                                         val event = awaitPointerEvent()
                                         this@GameActivity.isVirtualKeysVisible = true
 
                                         for (change in event.changes) {
+                                            if (mouseMode) {
+                                                // Virtual mouse: dragging moves the cursor, a short tap clicks where it is
+                                                if (change.pressed && !change.previousPressed && cursorPointer == null) {
+                                                    cursorPointer = change.id
+                                                    cursorMoved = 0f
+                                                    cursorDownTime = change.uptimeMillis
+                                                } else if (change.id == cursorPointer) {
+                                                    if (change.pressed) {
+                                                        val delta = change.position - change.previousPosition
+                                                        cursorMoved += kotlin.math.abs(delta.x) + kotlin.math.abs(delta.y)
+                                                        val current = virtualCursor.value
+                                                        val nx = (current.x + delta.x / size.width).coerceIn(0f, 1f)
+                                                        val ny = (current.y + delta.y / size.height).coerceIn(0f, 1f)
+                                                        virtualCursor.value = Offset(nx, ny)
+                                                        butterscotchRunner.onMouseMove(nx, ny)
+                                                    } else {
+                                                        if (cursorMoved < 24f && change.uptimeMillis - cursorDownTime < 400L) {
+                                                            val button = mouseButtonOverride.value
+                                                            butterscotchRunner.onMouseButton(button, true)
+                                                            butterscotchRunner.onMouseButton(button, false)
+                                                        }
+                                                        cursorPointer = null
+                                                    }
+                                                }
+                                                continue
+                                            }
+
                                             if (change.pressed != change.previousPressed) {
                                                 if (change.pressed) {
                                                     val button = mouseButtonOverride.value
@@ -282,6 +324,15 @@ class GameActivity : ComponentActivity() {
                                 }
                             }
                         )
+                        if (mouseMode) {
+                            Canvas(Modifier.fillMaxSize()) {
+                                val c = virtualCursor.value
+                                val center = Offset(c.x * size.width, c.y * size.height)
+                                drawCircle(Color(0xFF444444), radius = 16f, center = center)
+                                drawCircle(Color.White, radius = 11f, center = center)
+                            }
+                        }
+                      }
                     }
                 }
 
@@ -391,7 +442,7 @@ class GameActivity : ComponentActivity() {
                             LayoutMode.Overlay -> {
                                 Box(Modifier.fillMaxSize()) {
                                     gameSurface(Modifier.fillMaxSize())
-                                    if (!freeCam.active && isVirtualKeysVisible && controlsEnabled) {
+                                    if (!freeCam.active && isVirtualKeysVisible && controlsEnabled && !keyboardOpen) {
                                         GameControls(
                                             layout = layout,
                                             editModeState = editorState,
@@ -425,7 +476,7 @@ class GameActivity : ComponentActivity() {
                                         gameSurface(Modifier.fillMaxSize())
                                     }
 
-                                    if (!freeCam.active && isVirtualKeysVisible && controlsEnabled) {
+                                    if (!freeCam.active && isVirtualKeysVisible && controlsEnabled && !keyboardOpen) {
                                         GameControls(
                                             layout = layout,
                                             editModeState = editorState,
@@ -453,9 +504,22 @@ class GameActivity : ComponentActivity() {
                         if (editorState == null && !freeCam.active) {
                             JoiTopBar(
                                 controlsVisible = controlsEnabled,
+                                mouseMode = mouseMode,
+                                keyboardOpen = keyboardOpen,
+                                onToggleMouse = {
+                                    performHaptic()
+                                    mouseMode = !mouseMode
+                                    if (mouseMode) butterscotchRunner.onMouseMove(virtualCursor.value.x, virtualCursor.value.y)
+                                },
+                                onToggleKeyboard = {
+                                    performHaptic()
+                                    if (keyboardOpen) keys.releaseAll()
+                                    keyboardOpen = !keyboardOpen
+                                },
                                 onToggleControls = {
                                     performHaptic()
                                     keys.releaseAll()
+                                    keyboardOpen = false
                                     controlsEnabled = !controlsEnabled
                                 },
                                 onMenu = {
@@ -472,6 +536,16 @@ class GameActivity : ComponentActivity() {
                             )
                         }
 
+                        if (keyboardOpen && controlsEnabled && editorState == null) {
+                            JoiKeyboard(
+                                keys = keys,
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth(0.92f)
+                                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                            )
+                        }
+
                         if (joiMenuOpen) {
                             JoiMenu(
                                 onDismiss = { joiMenuOpen = false },
@@ -482,10 +556,6 @@ class GameActivity : ComponentActivity() {
                                             ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                                         else
                                             ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                                },
-                                onMore = {
-                                    joiMenuOpen = false
-                                    menuOpen = true
                                 },
                                 onExit = {
                                     joiMenuOpen = false
@@ -579,6 +649,8 @@ class GameActivity : ComponentActivity() {
                             )
                         }
                     }
+                }
+            
                 }
             }
         }
